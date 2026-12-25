@@ -1,0 +1,83 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Birim Cevirici</title>
+    <style>
+        body {
+            font-family: Segoe UI, sans-serif;
+            max-width: 640px;
+            margin: 40px auto;
+            color: #1b1b1b;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+        }
+
+        input, select, button {
+            font: inherit;
+            padding: 8px;
+            margin-top: 4px;
+        }
+
+        button {
+            background: #0f6cbd;
+            color: white;
+            border: 0;
+            cursor: pointer;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 12px;
+        }
+
+        .meta {
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h1>Birim cevirici</h1>
+    <p class="meta" id="who">ESOF401</p>
+    <form id="f">
+        <label>Deger <input id="value" type="number" step="any" value="10" required /></label>
+        <label>Kaynak <select id="from"></select></label>
+        <label>Hedef <select id="to"></select></label>
+        <button type="submit">Cevir</button>
+    </form>
+    <pre id="out">Sonuc burada gorunur.</pre>
+    <p><a href="/health">/health</a> · <a href="/metrics">/metrics</a> · <a href="/api/units">/api/units</a></p>
+    <script>
+    const units = ["mm","cm","m","km","in","ft","mi","mg","g","kg","lb","oz","C","F","K"];
+    for (const id of ["from","to"]) {
+      const sel = document.getElementById(id);
+      for (const u of units) {
+        const o = document.createElement("option");
+        o.value = u; o.textContent = u; sel.appendChild(o);
+      }
+    }
+    document.getElementById("to").value = "m";
+    fetch("/health").then(r => r.json()).then(h => {
+      document.getElementById("who").textContent = h.student + " · " + h.studentId + " · ESOF401";
+      document.title = "Birim Cevirici - " + h.student;
+    });
+    document.getElementById("f").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = new URLSearchParams({
+        value: document.getElementById("value").value,
+        from: document.getElementById("from").value,
+        to: document.getElementById("to").value
+      });
+      const res = await fetch("/api/convert?" + q);
+      document.getElementById("out").textContent = JSON.stringify(await res.json(), null, 2);
+    });
+    </script>
+</body>
+</html>
