@@ -1,0 +1,27 @@
+name: build-test-package
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build
+        run: dotnet build UnitConverter.Api.sln --configuration Release
+
+      - name: Test
+        run: dotnet test UnitConverter.Api.sln --configuration Release --no-build --verbosity normal
+
+      - name: Package
+        run: docker build --file src/UnitConverter.Api/Dockerfile --tag unit-converter:ci .
